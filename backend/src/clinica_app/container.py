@@ -63,7 +63,7 @@ def notification_sender_from_environment() -> NotificationSender:
 
 
 def build_container(database_path: str | Path | None = None) -> ApplicationContainer:
-    path = database_path or os.getenv("DATABASE_PATH", "/data/clinica.db")
+    path = database_path or os.getenv("DATABASE_PATH") or "/data/clinica.db"
     database = SQLiteDatabase(path)
     database.initialize()
 

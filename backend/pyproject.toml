@@ -19,9 +19,13 @@ clinica-app = "clinica_app:main"
 requires = ["uv_build>=0.12.16,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["DTZ"]
+
 [dependency-groups]
 dev = [
     "httpx2==2.13.0",
+    "mypy==2.4.1",
     "ruff==0.16.8",
 ]
 mcp = [

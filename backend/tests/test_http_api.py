@@ -67,6 +67,34 @@ class HttpApiTests(unittest.TestCase):
             self.client.delete(f"/pacientes/{paciente_id}").status_code, 204
         )
 
+    def test_rechaza_marcado_html_en_textos(self) -> None:
+        payload = "<script>alert(1);</script>"
+        casos = [
+            (
+                "/pacientes",
+                {
+                    "nombre": payload,
+                    "fecha_nacimiento": "1999-04-12",
+                    "contacto": "555",
+                },
+            ),
+            (
+                "/pacientes",
+                {
+                    "nombre": "Ana",
+                    "fecha_nacimiento": "1999-04-12",
+                    "contacto": payload,
+                },
+            ),
+            ("/medicos", {"nombre": payload, "especialidad": "Pediatría"}),
+            ("/medicos", {"nombre": "Luis", "especialidad": payload}),
+        ]
+        for ruta, cuerpo in casos:
+            with self.subTest(ruta=ruta, cuerpo=cuerpo):
+                self.assertEqual(self.client.post(ruta, json=cuerpo).status_code, 422)
+        self.assertEqual(self.client.get("/pacientes").json(), [])
+        self.assertEqual(self.client.get("/medicos").json(), [])
+
     def test_conflicto_de_horario_devuelve_409(self) -> None:
         paciente = self.client.post(
             "/pacientes",

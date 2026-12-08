@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Calidad y pruebas del backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_PATH: /tmp/clinica.db
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen --group mcp
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy src
+      - run: uv run python -m unittest discover -s tests
+
+  frontend:
+    name: Calidad y compilación del frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+
+  zap:
+    name: Seguridad dinámica (ZAP)
+    runs-on: ubuntu-latest
+    env:
+      FASE: ci
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p zap/reportes/ci
+          chmod a+rwx zap/reportes/ci
+      - run: docker compose -f zap/compose.yml up --build --detach --wait backend
+      - run: docker compose -f zap/compose.yml --profile scan run --rm zap-activo
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: zap-reportes
+          path: zap/reportes/ci/
+          retention-days: 7
+      - run: docker compose -f zap/compose.yml logs
+        if: failure()
+      - run: docker compose -f zap/compose.yml --profile scan down --volumes
+        if: always()
+
+  gitleaks:
+    name: Escaneo de secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

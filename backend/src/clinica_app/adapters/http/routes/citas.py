@@ -12,6 +12,7 @@ from clinica_app.adapters.http.schemas.cita import (
     DisponibilidadRangoAgendaOutput,
     SlotDisponibilidadOutput,
 )
+from clinica_app.domain.policies.agenda import DisponibilidadAgenda
 
 router = APIRouter(tags=["Citas"])
 
@@ -20,7 +21,9 @@ def _output(cita: object) -> CitaOutput:
     return CitaOutput.model_validate(cita, from_attributes=True)
 
 
-def _disponibilidad_output(disponibilidad: object) -> DisponibilidadAgendaOutput:
+def _disponibilidad_output(
+    disponibilidad: DisponibilidadAgenda,
+) -> DisponibilidadAgendaOutput:
     return DisponibilidadAgendaOutput(
         fecha=disponibilidad.fecha,
         zona_horaria=disponibilidad.zona_horaria,
