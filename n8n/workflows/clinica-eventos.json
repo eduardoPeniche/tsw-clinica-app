@@ -1,309 +1,344 @@
-{
-  "id": "ClinicaEventos01",
-  "name": "Clínica: eventos de citas",
-  "nodes": [
-    {
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "clinica-eventos",
-        "options": {}
+[
+  {
+    "updatedAt": "2026-12-08T16:23:58.554Z",
+    "createdAt": "2026-11-03T20:48:58.801Z",
+    "id": "ClinicaEventos01",
+    "name": "Clínica: eventos de citas",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "clinica-eventos",
+          "options": {}
+        },
+        "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0001",
+        "name": "Evento de la clínica",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "webhookId": "7d9c3b8e-2f4a-4c1d-8e6b-0c6a2a1e0001"
       },
-      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0001",
-      "name": "Evento de la clínica",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2,
-      "position": [
-        0,
-        0
-      ],
-      "webhookId": "7d9c3b8e-2f4a-4c1d-8e6b-0c6a2a1e0001"
-    },
-    {
-      "parameters": {
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
-                },
-                "conditions": [
-                  {
-                    "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0002",
-                    "leftValue": "={{ $json.body.evento }}",
-                    "rightValue": "cita_creada",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0002",
+                      "leftValue": "={{ $json.body.evento }}",
+                      "rightValue": "cita_creada",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
                     }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "cita_creada"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 2
+                  ],
+                  "combinator": "and"
                 },
-                "conditions": [
-                  {
-                    "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0008",
-                    "leftValue": "={{ $json.body.evento }}",
-                    "rightValue": "cita_cancelada",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
+                "renameOutput": true,
+                "outputKey": "cita_creada"
               },
-              "renameOutput": true,
-              "outputKey": "cita_cancelada"
-            }
-          ]
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0008",
+                      "leftValue": "={{ $json.body.evento }}",
+                      "rightValue": "cita_cancelada",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "cita_cancelada"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra",
+            "renameFallbackOutput": "otro_evento"
+          }
         },
-        "options": {
-          "fallbackOutput": "extra",
-          "renameFallbackOutput": "otro_evento"
-        }
+        "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0003",
+        "name": "Tipo de evento",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          224,
+          0
+        ]
       },
-      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0003",
-      "name": "Tipo de evento",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        220,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "name": "titulo",
-              "value": "📅 Nueva cita agendada",
-              "type": "string",
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0100"
-            },
-            {
-              "name": "color",
-              "value": 3066993,
-              "type": "number",
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0101"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0102",
-              "name": "paciente",
-              "value": "={{ $json.body.paciente.nombre }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0103",
-              "name": "contacto",
-              "value": "={{ $json.body.paciente.contacto }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0104",
-              "name": "medico",
-              "value": "={{ $json.body.medico.nombre }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0105",
-              "name": "especialidad",
-              "value": "={{ $json.body.medico.especialidad }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0106",
-              "name": "fecha",
-              "value": "={{ DateTime.fromISO($json.body.cita.fecha_hora).setLocale('es').toFormat(\"cccc d 'de' LLLL, HH:mm\") }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0107",
-              "name": "cita_id",
-              "value": "={{ $json.body.cita.id }}",
-              "type": "string"
-            }
-          ]
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "name": "titulo",
+                "value": "📅 Nueva cita agendada",
+                "type": "string",
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0100"
+              },
+              {
+                "name": "color",
+                "value": 3066993,
+                "type": "number",
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0101"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0102",
+                "name": "paciente",
+                "value": "={{ $json.body.paciente.nombre }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0103",
+                "name": "contacto",
+                "value": "={{ $json.body.paciente.contacto }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0104",
+                "name": "medico",
+                "value": "={{ $json.body.medico.nombre }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0105",
+                "name": "especialidad",
+                "value": "={{ $json.body.medico.especialidad }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0106",
+                "name": "fecha",
+                "value": "={{ DateTime.fromISO($json.body.cita.fecha_hora).setLocale('es').toFormat(\"cccc d 'de' LLLL, HH:mm\") }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0107",
+                "name": "cita_id",
+                "value": "={{ $json.body.cita.id }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
         },
-        "options": {}
+        "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0006",
+        "name": "Cita nueva",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          448,
+          -128
+        ]
       },
-      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0006",
-      "name": "Cita nueva",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        440,
-        -120
-      ]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "name": "titulo",
-              "value": "❌ Cita cancelada",
-              "type": "string",
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0200"
-            },
-            {
-              "name": "color",
-              "value": 15158332,
-              "type": "number",
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0201"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0202",
-              "name": "paciente",
-              "value": "={{ $json.body.paciente.nombre }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0203",
-              "name": "contacto",
-              "value": "={{ $json.body.paciente.contacto }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0204",
-              "name": "medico",
-              "value": "={{ $json.body.medico.nombre }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0205",
-              "name": "especialidad",
-              "value": "={{ $json.body.medico.especialidad }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0206",
-              "name": "fecha",
-              "value": "={{ DateTime.fromISO($json.body.cita.fecha_hora).setLocale('es').toFormat(\"cccc d 'de' LLLL, HH:mm\") }}",
-              "type": "string"
-            },
-            {
-              "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0207",
-              "name": "cita_id",
-              "value": "={{ $json.body.cita.id }}",
-              "type": "string"
-            }
-          ]
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "name": "titulo",
+                "value": "❌ Cita cancelada",
+                "type": "string",
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0200"
+              },
+              {
+                "name": "color",
+                "value": 15158332,
+                "type": "number",
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0201"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0202",
+                "name": "paciente",
+                "value": "={{ $json.body.paciente.nombre }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0203",
+                "name": "contacto",
+                "value": "={{ $json.body.paciente.contacto }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0204",
+                "name": "medico",
+                "value": "={{ $json.body.medico.nombre }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0205",
+                "name": "especialidad",
+                "value": "={{ $json.body.medico.especialidad }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0206",
+                "name": "fecha",
+                "value": "={{ DateTime.fromISO($json.body.cita.fecha_hora).setLocale('es').toFormat(\"cccc d 'de' LLLL, HH:mm\") }}",
+                "type": "string"
+              },
+              {
+                "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0207",
+                "name": "cita_id",
+                "value": "={{ $json.body.cita.id }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
         },
-        "options": {}
+        "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0009",
+        "name": "Cita cancelada",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          448,
+          80
+        ]
       },
-      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0009",
-      "name": "Cita cancelada",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        440,
-        80
-      ]
-    },
-    {
-      "parameters": {
-        "authentication": "webhook",
-        "operation": "sendLegacy",
-        "content": "",
-        "options": {
-          "username": "Recepción Clínica"
+      {
+        "parameters": {
+          "chatId": "TU_CHAT_ID",
+          "text": "={{ $json.titulo }} Paciente: {{ $json.paciente.replaceAll('&', '&amp;') }} Contacto: {{ $json.contacto.replaceAll('&', '&amp;') }} Médico: {{ $json.medico.replaceAll('&', '&amp;') }} · {{ $json.especialidad.replaceAll('&', '&amp;') }} Fecha y hora: {{ $json.fecha }}",
+          "additionalFields": {
+            "parse_mode": "HTML"
+          }
         },
-        "embeds": {
-          "values": [
-            {
-              "inputMethod": "json",
-              "json": "={{ JSON.stringify({ title: $json.titulo, color: $json.color, fields: [ { name: 'Paciente', value: $json.paciente, inline: true }, { name: 'Contacto', value: $json.contacto, inline: true }, { name: 'Médico', value: $json.medico + ' · ' + $json.especialidad }, { name: 'Fecha y hora', value: $json.fecha } ], footer: { text: 'Cita ' + $json.cita_id }, timestamp: $now.toISO() }) }}"
-            }
-          ]
-        }
-      },
-      "id": "5f0c1a52-3f0e-4a8e-9a51-0c6a2a1e0007",
-      "name": "Avisar a recepción",
-      "type": "n8n-nodes-base.discord",
-      "typeVersion": 2,
-      "position": [
-        680,
-        -20
-      ],
-      "credentials": {
-        "discordWebhookApi": {
-          "id": "DiscordClinica01",
-          "name": "Discord Clínica"
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          688,
+          32
+        ],
+        "id": "f29ac06d-3c25-4b5e-bf00-b231fd3ea411",
+        "name": "Send a text message",
+        "webhookId": "17deada7-3a81-4d59-8746-f12c96ab9120",
+        "credentials": {
+          "telegramApi": {
+            "id": "TelegramClinica1",
+            "name": "Telegram Clínica"
+          }
         }
       }
+    ],
+    "connections": {
+      "Evento de la clínica": {
+        "main": [
+          [
+            {
+              "node": "Tipo de evento",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tipo de evento": {
+        "main": [
+          [
+            {
+              "node": "Cita nueva",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Cita cancelada",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Cita nueva": {
+        "main": [
+          [
+            {
+              "node": "Send a text message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Cita cancelada": {
+        "main": [
+          [
+            {
+              "node": "Send a text message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": {
+      "templateCredsSetupCompleted": true
+    },
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "fa027935-0137-43df-9fb9-66aa158d4ef2",
+    "activeVersionId": "74732178-f2a8-4a3e-aa3e-aea2ae37c8bf",
+    "versionCounter": 12,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-03T20:48:58.803Z",
+        "createdAt": "2026-11-03T20:48:58.803Z",
+        "role": "workflow:owner",
+        "workflowId": "ClinicaEventos01",
+        "projectId": "iFLvY9gSCZcKAkQm",
+        "project": {
+          "updatedAt": "2026-11-03T20:49:01.640Z",
+          "createdAt": "2026-11-03T20:48:56.182Z",
+          "id": "iFLvY9gSCZcKAkQm",
+          "name": "Recepción Clínica <recepcion@example.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "4b585325-9665-4f18-b62a-974c504144f6"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
     }
-  ],
-  "connections": {
-    "Evento de la clínica": {
-      "main": [
-        [
-          {
-            "node": "Tipo de evento",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tipo de evento": {
-      "main": [
-        [
-          {
-            "node": "Cita nueva",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Cita cancelada",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cita nueva": {
-      "main": [
-        [
-          {
-            "node": "Avisar a recepción",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cita cancelada": {
-      "main": [
-        [
-          {
-            "node": "Avisar a recepción",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
-  "settings": {
-    "executionOrder": "v1"
-  },
-  "active": false
-}
+  }
+]

@@ -333,8 +333,21 @@ function renderMonth(dates: string[]): void {
 	calendarRegion.replaceChildren(grid);
 }
 
+function renderStats(dates: string[]): void {
+	const slots = dates.flatMap((date) => agendaPorFecha.get(date)?.slots ?? []);
+	const totals = {
+		libres: slots.filter((slot) => slot.estado === 'libre').length,
+		ocupadas: slots.filter((slot) => slot.estado === 'ocupado').length,
+		pacientes: pacientes.length,
+		medicos: medicos.length,
+	};
+	for (const [key, total] of Object.entries(totals))
+		byId(`stat-${key}`).textContent = String(total);
+}
+
 function renderCalendar(): void {
 	const dates = visibleDates();
+	renderStats(dates);
 	updateCalendarTitle(dates);
 	agendaList.hidden = vistaCalendario === 'semana';
 	if (!calendarioMedico.value) {

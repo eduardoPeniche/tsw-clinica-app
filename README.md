@@ -71,8 +71,8 @@ FastAPI.
 
 `docker compose up --build` también levanta n8n, ya configurado. El backend le
 envía un evento cada vez que se crea o se cancela una cita, y n8n publica un
-aviso en el canal de Discord de recepción: una tarjeta verde para una cita
-nueva y una roja para una cancelada. La decisión está en el
+aviso al chat de Telegram de recepción por cada cita nueva o cancelada. Define
+`TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` en `.env` antes de arrancar. La decisión está en el
 [ADR 004](docs/adr/004-notificaciones-n8n.md).
 
 El editor queda en `http://localhost:5678` (solo desde el equipo local), con la
@@ -82,7 +82,7 @@ cuenta de demostración:
 |---|---|
 | `recepcion@example.com` | `ClinicaDemo2026` |
 
-En cada arranque, `n8n/arranque.sh` registra la credencial de Discord e importa
+En cada arranque, `n8n/arranque.sh` registra la credencial de Telegram e importa
 y publica `n8n/workflows/clinica-eventos.json` antes de iniciar n8n. No hay
 pasos manuales, pero el flujo del repositorio reemplaza los cambios hechos en
 el editor. Para conservarlos, expórtalos antes de reiniciar:
@@ -106,11 +106,24 @@ Cancelar de nuevo una cita ya cancelada no genera otro evento. Si n8n no
 responde, la cita se registra igual y el error aparece en el log del backend.
 Desde n8n, la API se consulta en `http://backend:8000`.
 
-La URL del webhook de Discord está en `docker-compose.yml` y es pública:
-cualquiera que la tenga puede publicar en el canal. Para usar otro canal,
-define `DISCORD_WEBHOOK_URL` en `.env`. Para proteger el webhook de n8n, define
+El token del bot y el chat ID van solo en `.env`, que no se versiona. Para
+proteger el webhook de n8n, define
 `NOTIFICATION_WEBHOOK_TOKEN` y configura en el nodo Webhook la autenticación
 *Header Auth* con el encabezado `X-Clinica-Token`.
+
+### Monitoreo y reportes del pipeline
+
+Los flujos de `n8n/flujos/` avisan el resultado del pipeline, mandan un reporte
+diario y vigilan errores. El flujo 5 avisa cuando el backend deja de responder y
+cuando se recupera. Se importan una vez:
+
+```bash
+docker compose exec n8n sh /n8n/importar-flujos.sh
+```
+
+Después, en el editor, crea las credenciales *GitHub API* y *Google Gemini*, la
+tabla `ejecuciones_procesadas` con la columna `run_id` (String), asigna las
+credenciales en cada nodo marcado y publica los flujos.
 
 ## Análisis de seguridad
 

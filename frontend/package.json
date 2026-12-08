@@ -13,7 +13,8 @@
 		"lint": "eslint .",
 		"generate:api": "node scripts/generate-api.mjs",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"check": "astro check"
 	},
 	"dependencies": {
 		"@astrojs/react": "^6.0.6",
@@ -35,6 +36,7 @@
 		"esbuild": true
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
 		"@eslint/js": "10.0.1",
 		"eslint": "10.16.0",
 		"eslint-plugin-astro": "3.2.3",
@@ -42,6 +44,7 @@
 		"openapi-typescript": "^7.13.0",
 		"prettier": "^3.9.8",
 		"prettier-plugin-astro": "^1.0.1",
+		"typescript": "~5.9.3",
 		"typescript-eslint": "8.75.0"
 	}
 }
