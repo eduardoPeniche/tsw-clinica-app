@@ -6,6 +6,7 @@ x-zap: &zap
       condition: service_healthy
   volumes:
     - ./reportes/${FASE:-antes}:/zap/wrk:rw
+    - ./rules.tsv:/zap/wrk/rules.tsv:ro
 
 services:
 
@@ -41,4 +42,4 @@ services:
     <<: *zap
     command: >
       zap-api-scan.py -t http://backend:8000/openapi.json -f openapi -I
-      -r activo.html -J activo.json -w activo.md
+      -c rules.tsv -r activo.html -J activo.json -w activo.md
