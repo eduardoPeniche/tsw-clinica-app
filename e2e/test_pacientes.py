@@ -1,7 +1,6 @@
 import pytest
-from playwright.sync_api import Page, expect
-
 from pages.pacientes_page import PacientesPage
+from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.usefixtures("limpiar_pacientes")
 
@@ -17,7 +16,14 @@ def test_crear_paciente(page: Page, nombre_unico):
 
 
 def test_editar_paciente(page: Page, api, nombre_unico):
-    api.post("/pacientes", data={"nombre": nombre_unico, "fecha_nacimiento": "1985-01-01", "contacto": "a@b.mx"})
+    api.post(
+        "/pacientes",
+        data={
+            "nombre": nombre_unico,
+            "fecha_nacimiento": "1985-01-01",
+            "contacto": "a@b.mx",
+        },
+    )
     nuevo = nombre_unico + " editado"
 
     pacientes = PacientesPage(page)
@@ -29,7 +35,14 @@ def test_editar_paciente(page: Page, api, nombre_unico):
 
 
 def test_eliminar_paciente(page: Page, api, nombre_unico):
-    api.post("/pacientes", data={"nombre": nombre_unico, "fecha_nacimiento": "1985-01-01", "contacto": "a@b.mx"})
+    api.post(
+        "/pacientes",
+        data={
+            "nombre": nombre_unico,
+            "fecha_nacimiento": "1985-01-01",
+            "contacto": "a@b.mx",
+        },
+    )
 
     pacientes = PacientesPage(page)
     pacientes.abrir()

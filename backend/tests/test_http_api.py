@@ -4,11 +4,10 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi.testclient import TestClient
-
 from clinica_app.adapters.http.dependencies import get_container
 from clinica_app.container import build_container
 from clinica_app.main import app
+from fastapi.testclient import TestClient
 
 
 def _dias_habiles_futuros() -> tuple[date, date]:
@@ -41,6 +40,21 @@ class HttpApiTests(unittest.TestCase):
                 self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
                 self.assertEqual(headers["Cross-Origin-Resource-Policy"], "same-origin")
                 self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_rechaza_html_en_los_textos(self) -> None:
+        casos = {
+            "/medicos": {"nombre": "<script>", "especialidad": "Cardiología"},
+            "/pacientes": {
+                "nombre": "<script>",
+                "fecha_nacimiento": "1999-04-12",
+                "contacto": "ana@example.com",
+            },
+        }
+        for path, cuerpo in casos.items():
+            with self.subTest(path=path):
+                respuesta = self.client.post(path, json=cuerpo)
+                self.assertEqual(respuesta.status_code, 422)
+                self.assertEqual(self.client.get(path).json(), [])
 
     def test_crud_paciente(self) -> None:
         created = self.client.post(

@@ -1,8 +1,7 @@
 import re
 
-from playwright.sync_api import Page, expect
-
 from pages.calendario_page import CalendarioPage
+from playwright.sync_api import Page, expect
 
 LIBRE = re.compile("^libre")
 OCUPADO = re.compile("^ocupado")

@@ -34,8 +34,10 @@
 		"esbuild": true
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
 		"openapi-typescript": "^7.13.0",
 		"prettier": "^3.9.8",
-		"prettier-plugin-astro": "^1.0.1"
+		"prettier-plugin-astro": "^1.0.1",
+		"typescript": "^5.9.3"
 	}
 }

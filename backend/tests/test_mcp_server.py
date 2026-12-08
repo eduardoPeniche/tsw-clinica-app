@@ -3,10 +3,9 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-from mcp import Client
-
 from clinica_app.adapters.mcp.server import create_server
 from clinica_app.container import build_container
+from mcp import Client
 
 
 class MCPServerTests(unittest.IsolatedAsyncioTestCase):

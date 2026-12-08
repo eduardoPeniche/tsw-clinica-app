@@ -113,7 +113,7 @@ class SQLiteCitaRepository:
     def _listar(self, columna: str, identificador: UUID) -> list[Cita]:
         with self.database.connect() as c:
             filas = c.execute(
-                f"SELECT * FROM citas WHERE {columna}=? ORDER BY fecha_hora, id",
+                f"SELECT * FROM citas WHERE {columna}=? ORDER BY fecha_hora, id",  # noqa: S608
                 (str(identificador),),
             ).fetchall()
         return [self._entidad(fila) for fila in filas]

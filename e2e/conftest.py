@@ -25,7 +25,9 @@ def borrar_citas_e2e():
     Se eliminan las citas E2E directo en SQLite, dentro del contenedor del backend."""
     subprocess.run(
         ["docker", "compose", "exec", "-T", "backend", "python", "-c", _BORRAR_CITAS],
-        cwd=RAIZ, check=True, capture_output=True,
+        cwd=RAIZ,
+        check=True,
+        capture_output=True,
     )
 
 
@@ -76,7 +78,14 @@ def limpiar_medicos(api):
 @pytest.fixture
 def paciente_api(api, limpiar_pacientes, nombre_unico):
     """Paciente creado por API (se borra solo al terminar)."""
-    r = api.post("/pacientes", data={"nombre": nombre_unico, "fecha_nacimiento": "1990-01-01", "contacto": "555-0000"})
+    r = api.post(
+        "/pacientes",
+        data={
+            "nombre": nombre_unico,
+            "fecha_nacimiento": "1990-01-01",
+            "contacto": "555-0000",
+        },
+    )
     assert r.ok
     return r.json()
 
@@ -84,7 +93,13 @@ def paciente_api(api, limpiar_pacientes, nombre_unico):
 @pytest.fixture
 def medico_api(api, limpiar_medicos):
     """Médico creado por API (se borra solo al terminar)."""
-    r = api.post("/medicos", data={"nombre": f"E2E Medico {uuid.uuid4().hex[:8]}", "especialidad": "Pruebas"})
+    r = api.post(
+        "/medicos",
+        data={
+            "nombre": f"E2E Medico {uuid.uuid4().hex[:8]}",
+            "especialidad": "Pruebas",
+        },
+    )
     assert r.ok
     return r.json()
 

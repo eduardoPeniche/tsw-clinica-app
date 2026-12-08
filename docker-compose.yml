@@ -22,7 +22,7 @@ services:
     environment: *clinica-environment
 
   mcp:
-    profiles: ["mcp"]
+    profiles: [ "mcp" ]
     build:
       context: ./backend
       target: mcp
@@ -49,7 +49,7 @@ services:
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.45.7
-    entrypoint: ["tini", "--", "/bin/sh", "/n8n/arranque.sh"]
+    entrypoint: [ "tini", "--", "/bin/sh", "/n8n/arranque.sh" ]
     ports:
       - "127.0.0.1:${N8N_PORT:-5678}:5678"
     volumes:
@@ -68,7 +68,8 @@ services:
       N8N_INSTANCE_OWNER_PASSWORD_HASH: "$$2a$$10$$xxDb2FYpu/of5dZxO6VuauICwnMEbL/5NwSAzeJetxUIkKd1PvGFa"
       # Webhook del canal de avisos de la demo. Es público en el repositorio:
       # cualquiera con la URL puede publicar en el canal.
-      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-https://discord.com/api/webhooks/1566963507885248542/uiSXUsAubrVHAFANGTU3u1nQZpi0vuZzK51LZgZ1_84Sg_QDy1klyjW19z9NPW-5SynP}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
 
 volumes:
   clinica_data:

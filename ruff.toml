@@ -1,0 +1,24 @@
+target-version = "py314"
+extend-exclude = ["*.md"]
+
+[lint]
+select = ["E", "F", "B", "S", "C90", "UP", "I"]
+# E501: el largo de línea lo controla `ruff format`
+# UP042: pasar a StrEnum cambia el comportamiento de str(); se deja como está
+ignore = ["E501", "UP042"]
+
+[lint.mccabe]
+max-complexity = 8
+
+[lint.per-file-ignores]
+# Scripts del pipeline: solo leen reportes propios
+"scripts/*.py" = ["S"]
+"backend/tests/**" = ["S101", "S106"]
+"e2e/**" = ["S101", "S603", "S607", "S608"]
+# create_server solo registra herramientas MCP, una tras otra
+"backend/src/clinica_app/adapters/mcp/server.py" = ["C901"]
+# La URL del webhook viene de la configuración, no del usuario
+"backend/src/clinica_app/adapters/notifications/webhook_notification_sender.py" = ["S310"]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Query", "fastapi.Depends", "fastapi.Body"]
