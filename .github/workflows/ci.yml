@@ -112,6 +112,9 @@ jobs:
       - name: Levantar la app (sin n8n)
         run: |
           docker compose up --build -d backend frontend
+          # Primero el backend: si el frontend recibe una petición antes, Vite guarda
+          # el error y lo muestra encima de la página en la primera prueba.
+          timeout 120 sh -c 'until curl -sf http://localhost:8000/openapi.json >/dev/null; do sleep 2; done'
           timeout 120 sh -c 'until curl -sf http://localhost:4321/api/pacientes; do sleep 2; done'
       - run: python -m pytest -c e2e/pytest.ini e2e --output=test-results --junitxml=reports/e2e.xml
       - name: Datos para el resumen
