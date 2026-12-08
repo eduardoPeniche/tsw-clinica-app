@@ -161,11 +161,11 @@ import '../styles/global.css';
 from typing import Protocol
 
 class CitaRepository(Protocol):
-    def guardar(self, cita: Cita) -> Cita: ...
+    def guardar(self, cita: Cita) -&gt; Cita: ...
 
     def medico_tiene_cita_activa_en_intervalo(
         self, medico_id: UUID, inicio: datetime, fin: datetime
-    ) -> bool: ...</code></pre>
+    ) -&gt; bool: ...</code></pre>
 							<p class="port-adapter-example">
 								<strong>Ejemplo:</strong> <code>CrearCita</code> necesita saber si existe un
 								traslape y guardar una cita. No necesita saber si los datos viven en SQLite,
@@ -183,7 +183,7 @@ class CitaRepository(Protocol):
 import sqlite3
 
 class SQLiteCitaRepository:
-    def guardar(self, cita: Cita) -> Cita:
+    def guardar(self, cita: Cita) -&gt; Cita:
         with self.database.connect() as connection:
             connection.execute("INSERT INTO citas VALUES (...)" )
         return cita</code></pre>
@@ -233,7 +233,7 @@ from clinica_app.adapters.http.dependencies import ContainerDep
 from clinica_app.adapters.http.schemas.cita import CitaInput, CitaOutput
 
 @router.post("/citas", status_code=status.HTTP_201_CREATED)
-def crear(data: CitaInput, services: ContainerDep) -> CitaOutput:
+def crear(data: CitaInput, services: ContainerDep) -&gt; CitaOutput:
     return _output(services.crear_cita.ejecutar(**data.model_dump()))</code></pre>
 							</div>
 						</li>
@@ -253,7 +253,7 @@ from clinica_app.domain.entities import Cita
 from clinica_app.domain.policies import PoliticaAgenda
 
 class CrearCita:
-    def ejecutar(self, paciente_id, medico_id, fecha_hora) -> Cita:
+    def ejecutar(self, paciente_id, medico_id, fecha_hora) -&gt; Cita:
         fecha_hora = self.politica_agenda.normalizar_y_validar(fecha_hora)
         if self.cita_repositorio.medico_tiene_cita_activa_en_intervalo(...):
             raise HorarioNoDisponibleError(...)
@@ -279,7 +279,7 @@ class PoliticaAgenda:
     duracion_cita: timedelta
     zona_horaria: ZoneInfo
 
-    def fin_de_cita(self, fecha_hora: datetime) -> datetime:
+    def fin_de_cita(self, fecha_hora: datetime) -&gt; datetime:
         return fecha_hora + self.duracion_cita</code></pre>
 							</div>
 						</li>
@@ -298,11 +298,11 @@ class PoliticaAgenda:
 from clinica_app.domain.entities import Cita
 
 class CitaRepository(Protocol):
-    def guardar(self, cita: Cita) -> Cita: ...
+    def guardar(self, cita: Cita) -&gt; Cita: ...
 
     def medico_tiene_cita_activa_en_intervalo(
         self, medico_id: UUID, inicio: datetime, fin: datetime
-    ) -> bool: ...</code></pre>
+    ) -&gt; bool: ...</code></pre>
 							</div>
 						</li>
 						<li class="flow-step">
@@ -320,7 +320,7 @@ class CitaRepository(Protocol):
 from clinica_app.domain.entities import Cita
 
 class SQLiteCitaRepository:
-    def guardar(self, cita: Cita) -> Cita:
+    def guardar(self, cita: Cita) -&gt; Cita:
         with self.database.connect() as connection:
             connection.execute(
                 "INSERT INTO citas VALUES (?, ?, ?, ?, ?)",

@@ -16,7 +16,7 @@ class AgendaSettings:
 def _hora(variable: str, default: str) -> time:
     value = os.getenv(variable, default)
     try:
-        return datetime.strptime(value, "%H:%M").time()
+        return datetime.strptime(value, "%H:%M").time()  # noqa: DTZ007
     except ValueError as error:
         raise ValueError(f"{variable} debe tener el formato HH:MM.") from error
 
