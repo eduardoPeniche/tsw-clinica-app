@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime
 from uuid import UUID, uuid4
 
 from clinica_app.domain.exceptions import ValidacionDominioError
+from clinica_app.domain.validaciones import validar_sin_marcado
 
 
 @dataclass
@@ -21,3 +22,5 @@ class Paciente:
             )
         if not self.contacto.strip():
             raise ValidacionDominioError("El contacto del paciente es obligatorio.")
+        validar_sin_marcado(self.nombre, "El nombre del paciente")
+        validar_sin_marcado(self.contacto, "El contacto del paciente")
