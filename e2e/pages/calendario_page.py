@@ -13,7 +13,11 @@ class CalendarioPage:
     def abrir(self, medico: dict):
         self.page.goto("/")
         # select_option espera a que la opción exista (los médicos se cargan por API).
-        self.selector_medico.select_option(label=f"{medico['nombre']} · {medico['especialidad']}")
+        self.selector_medico.select_option(
+            label=f"{medico['nombre']} · {medico['especialidad']}"
+        )
+        # La semana siguiente siempre tiene huecos libres, sin importar la hora actual.
+        self.page.get_by_role("button", name="Periodo siguiente").click()
         self.page.get_by_role("button", name="Día", exact=True).click()
 
     def primer_hueco_libre(self):

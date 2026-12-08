@@ -1,0 +1,119 @@
+{
+  "id": "ClinicaFlujo0005",
+  "name": "5 · Monitor de la app",
+  "nodes": [
+    {
+      "id": "monitor-app-1",
+      "name": "Cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "monitor-app-2",
+      "name": "Consultar el backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "url": "http://backend:8000/openapi.json",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "monitor-app-3",
+      "name": "¿Cambió el estado?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Avisa solo cuando cambia el estado, no en cada revisión.\nconst datos = $getWorkflowStaticData('global');\nconst caida = Boolean($input.first().json.error);\nconst antes = datos.caida ?? false;\ndatos.caida = caida;\nif (caida === antes) return [];\nconst hora = $now.setZone('America/Merida').toFormat('dd/LL HH:mm');\nconst texto = caida\n  ? `🔴 La app de la clínica no responde (${hora})`\n  : `🟢 La app de la clínica se recuperó (${hora})`;\nreturn [{ json: { texto } }];"
+      }
+    },
+    {
+      "id": "monitor-app-4",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "TelegramClinica1",
+          "name": "Telegram Clínica"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Consultar el backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar el backend": {
+      "main": [
+        [
+          {
+            "node": "¿Cambió el estado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cambió el estado?": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "ClinicaFlujo004b"
+  },
+  "pinData": {}
+}

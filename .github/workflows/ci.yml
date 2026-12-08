@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      motivo:
+        description: "Quién lanzó la ejecución"
+        default: "manual"
+        type: string
 
 permissions:
   contents: read
@@ -21,6 +27,9 @@ jobs:
         working-directory: backend
     env:
       DATABASE_PATH: /tmp/clinica.db
+    outputs:
+      ruff_hallazgos: ${{ steps.salidas.outputs.ruff_hallazgos }}
+      pruebas_fallidas: ${{ steps.salidas.outputs.pruebas_fallidas }}
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
@@ -31,7 +40,13 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run mypy src
-      - run: uv run python -m unittest discover -s tests
+      - run: uv run --with pytest python -m pytest tests -v --junitxml=../reports/pytest.xml
+      - name: Datos para el resumen
+        id: salidas
+        if: ${{ !cancelled() }}
+        run: |
+          echo "ruff_hallazgos=$(uv run ruff check --output-format=json --exit-zero | python3 ../scripts/ci_salidas.py contar)" >> "$GITHUB_OUTPUT"
+          echo "pruebas_fallidas=$(python3 ../scripts/ci_salidas.py fallidas ../reports/pytest.xml)" >> "$GITHUB_OUTPUT"
 
   frontend:
     name: Calidad y compilación del frontend
@@ -49,6 +64,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run check
       - run: npm run build
 
   zap:
@@ -56,6 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FASE: ci
+    outputs:
+      alertas: ${{ steps.salidas.outputs.alertas }}
     steps:
       - uses: actions/checkout@v5
       - run: |
@@ -63,6 +81,10 @@ jobs:
           chmod a+rwx zap/reportes/ci
       - run: docker compose -f zap/compose.yml up --build --detach --wait backend
       - run: docker compose -f zap/compose.yml --profile scan run --rm zap-activo
+      - name: Datos para el resumen
+        id: salidas
+        if: ${{ !cancelled() }}
+        run: echo "alertas=$(python3 scripts/ci_salidas.py zap zap/reportes/ci/activo.json zap/rules.tsv)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -74,6 +96,36 @@ jobs:
       - run: docker compose -f zap/compose.yml --profile scan down --volumes
         if: always()
 
+  e2e:
+    name: Pruebas end-to-end
+    runs-on: ubuntu-latest
+    outputs:
+      pruebas_fallidas: ${{ steps.salidas.outputs.pruebas_fallidas }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: |
+          pip install -r e2e/requirements-e2e.txt
+          python -m playwright install --with-deps chromium
+      - name: Levantar la app (sin n8n)
+        run: |
+          docker compose up --build -d backend frontend
+          timeout 120 sh -c 'until curl -sf http://localhost:4321/api/pacientes; do sleep 2; done'
+      - run: python -m pytest -c e2e/pytest.ini e2e --output=test-results --junitxml=reports/e2e.xml
+      - name: Datos para el resumen
+        id: salidas
+        if: ${{ !cancelled() }}
+        run: echo "pruebas_fallidas=$(python3 scripts/ci_salidas.py fallidas reports/e2e.xml)" >> "$GITHUB_OUTPUT"
+      - run: docker compose logs
+        if: failure()
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-evidencia
+          path: test-results/
+
   gitleaks:
     name: Escaneo de secretos
     runs-on: ubuntu-latest
@@ -84,3 +136,29 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
+  veredicto:
+    name: Veredicto
+    needs: [backend, frontend, e2e, zap, gitleaks]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generar resumen.json
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          RAMA: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          MOTIVO: ${{ inputs.motivo }}
+        run: python3 scripts/resumen.py generar > resumen.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: resumen
+          path: resumen.json
+          retention-days: 30
+      - name: Decidir
+        run: |
+          cat resumen.json >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/resumen.py verificar resumen.json

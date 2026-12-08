@@ -22,7 +22,7 @@ aplicación lo elige cuando existe `NOTIFICATION_WEBHOOK_URL`; si no, conserva
 `ConsoleNotificationSender`.
 n8n se ejecuta como servicio de Compose y su puerto solo se publica en
 `127.0.0.1`. Para que el proyecto funcione en cualquier equipo sin pasos
-manuales, `n8n/arranque.sh` registra la credencial de Discord e importa y
+manuales, `n8n/arranque.sh` registra la credencial de Telegram e importa y
 publica el flujo versionado en cada arranque, y la cuenta de administración se
 define con las variables `N8N_INSTANCE_OWNER_*`.
 
@@ -53,10 +53,9 @@ encabezado `X-Clinica-Token` para que el webhook lo valide con *Header Auth*.
   reconsiderarán si el volumen lo requiere.
 - El cuerpo del evento incluye el contacto del paciente. Al exponer n8n fuera
   del equipo local se deberá usar HTTPS y autenticación en el webhook.
-- La URL del webhook de Discord y la cuenta de n8n son públicas en el
-  repositorio. Se acepta porque el proyecto es académico, no maneja datos
-  reales y n8n solo escucha en `127.0.0.1`; cualquiera podría publicar en el
-  canal de avisos. Fuera de la demostración, la URL se definirá en `.env` y el
-  webhook actual se regenerará.
+- El token del bot de Telegram y el chat ID se definen en `.env` y no se
+  versionan. La cuenta de demostración de n8n es pública; se acepta porque el
+  proyecto es académico, no maneja datos reales y n8n solo escucha en
+  `127.0.0.1`.
 - El flujo del repositorio reemplaza en cada arranque los cambios hechos en el
   editor de n8n que no se hayan exportado.

@@ -108,7 +108,7 @@ registrado aquí.
 | Estrategia contra citas simultáneas | Validación de intervalo en el caso de uso y un índice único parcial de SQLite como respaldo para inicios idénticos activos. | Protege el caso básico de esta entrega. Una garantía completa ante concurrencia y traslapes arbitrarios se reconsiderará al migrar a un motor con restricciones de intervalos, como PostgreSQL. | Aceptada para la primera entrega |
 | Frontend | Astro con HTML, CSS y TypeScript nativos, dentro de `frontend/`. | Es liviano para esta entrega, permite una interfaz funcional sin introducir un framework de componentes adicional y se integra con los tipos generados desde OpenAPI. | Aceptada |
 | Adaptador para agentes | MCP por `stdio`, con herramientas locales de consulta y gestión de citas. | Permite que un host MCP use los mismos casos de uso que FastAPI sin publicar otro puerto ni duplicar la lógica de negocio. | Aceptada |
-| Automatizaciones | n8n como servicio de Compose, configurado al arrancar, que recibe eventos de citas por webhook y avisa a recepción por Discord. | Permite modificar notificaciones y flujos externos sin cambiar el dominio. | Aceptada |
+| Automatizaciones | n8n como servicio de Compose, configurado al arrancar, que recibe eventos de citas por webhook y avisa a recepción por Telegram. | Permite modificar notificaciones y flujos externos sin cambiar el dominio. | Aceptada |
 | Ejecución en contenedor | Imagen Python 3.14 con dependencias sincronizadas mediante `uv` dentro de Docker. | Permite ejecutar el proyecto sin instalar dependencias Python en el equipo local. | Aceptada |
 
 ## Plan de avance
